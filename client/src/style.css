@@ -248,3 +248,27 @@ body{overflow:hidden}
   .hero-copy{display:none}
   .feature-strip{display:none}
 }
+
+
+/* Keep the host controls visible in the compact viewport layout. */
+.words-card{flex:0 0 auto;min-height:0}
+.words-card .upload-button{padding:8px 6px;font-size:10px}
+.words-card .helper-text{margin:5px 0 7px;font-size:9px}
+.words-card .settings-row{margin:5px 0;font-size:9px}
+.words-card .settings-row select{padding:4px 5px;font-size:9px}
+.words-card .start-button{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:7px;padding:9px 6px;font-size:11px}
+@media(max-width:560px){
+  .side-column{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1fr);gap:4px}
+  .side-card{min-width:0;padding:5px}
+  .words-card .section-heading h2{font-size:10px;gap:3px}
+  .words-card .section-heading h2 svg{width:11px;height:11px}
+  .words-card .section-heading>span{font-size:7px}
+  .words-card .upload-button{gap:3px;padding:6px 3px;font-size:8px}
+  .words-card .upload-button svg{width:11px;height:11px}
+  .words-card .helper-text{font-size:7px;line-height:1.25}
+  .words-card .settings-row{display:block;font-size:7px;margin:4px 0}
+  .words-card .settings-row label{display:block;margin-bottom:2px}
+  .words-card .settings-row select{width:100%;font-size:8px;padding:3px}
+  .words-card .start-button{font-size:8px;padding:7px 3px;margin-top:5px}
+  .words-card .start-button svg{width:11px;height:11px}
+}
