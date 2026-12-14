@@ -377,7 +377,13 @@ export default function App() {
   }
   function onPointerUp() { drawingRef.current = false; lastPointRef.current = null; }
   function clearBoard() { socket.emit("draw:clear"); }
-  function undoStroke() { socket.emit("draw:undo"); }
+  function undoStroke() {
+    if (!isDrawer || game.phase !== "playing") return;
+    socket.emit("draw:undo", (result: any) => {
+      if (result?.strokes) setStrokes(result.strokes);
+      else if (result?.error) setNotice(result.error);
+    });
+  }
   function leaveRoom() {
     socket.emit("room:leave");
     resetRoom();
