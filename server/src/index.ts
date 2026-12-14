@@ -146,7 +146,7 @@ function startTurn(room: Room) {
     const indexes = chars.map((c,i) => /[a-z0-9]/i.test(c) ? i : -1).filter(i => i >= 0);
     if (indexes.length) {
       const reveal = indexes[randomInt(indexes.length)];
-      const hint = chars.map((c,i) => i === reveal ? c : /[a-z0-9]/i.test(c) ? "_" : c).join(" ");
+      const hint = chars.map((c,i) => i === reveal ? c : /[a-z0-9]/i.test(c) ? "_" : c).join("").split(" ").map(part => [...part].join(" ")).join("   ");
       io.to(room.code).emit("game:hint", hint);
     }
   }, Math.min(25000, Math.floor(room.roundSeconds * 1000 * 0.35)));
