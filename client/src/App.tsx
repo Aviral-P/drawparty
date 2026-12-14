@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import {
   Brush, Eraser, Users, Copy, Send, Upload, LogOut, RotateCcw,
-  Trash2, Trophy, Clock3, Sparkles, Crown, Pencil, DoorOpen
+  Trash2, Trophy, Clock3, Sparkles, Crown, Pencil, DoorOpen, Volume2, VolumeX
 } from "lucide-react";
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:3001";
 
 type Player = { id: string; name: string; score: number; host: boolean; guessed?: boolean };
-type Message = { name: string; text: string; system?: boolean; correct?: boolean };
+type Message = { name: string; text: string; system?: boolean; correct?: boolean; private?: boolean };
 type Point = { x: number; y: number };
 type Stroke = { id: string; from: Point; to: Point; color: string; width: number };
 type GameState = {
@@ -24,6 +24,10 @@ type GameState = {
 };
 
 let socket: Socket;
+let soundEnabled = true;
+function playTone(freq: number, duration = 0.12) {
+  try { const Ctx = window.AudioContext || (window as any).webkitAudioContext; const c = new Ctx(); const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = freq; g.gain.setValueAtTime(0.08,c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+duration); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+duration); window.setTimeout(()=>c.close(),400); } catch {}
+}
 
 export default function App() {
   const [connected, setConnected] = useState(false);
@@ -54,6 +58,7 @@ export default function App() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [guessResult, setGuessResult] = useState("");
+  const [soundOn, setSoundOn] = useState(true);
 
   useEffect(() => {
     socket = io(SERVER_URL, { transports: ["websocket", "polling"] });
@@ -84,7 +89,7 @@ export default function App() {
       setIsDrawer(data.drawerId === socket.id);
       setSecretWord("");
       setGuessResult("");
-      if (data.phase === "playing") setNotice("Round in progress.");
+      if (data.phase === "playing") { setNotice("Round in progress."); if (soundEnabled) { playTone(520); playTone(780); } }
     });
     socket.on("game:word", (word: string) => setSecretWord(word));
     socket.on("game:tick", (seconds: number) => setTimeLeft(seconds));
@@ -94,7 +99,8 @@ export default function App() {
       setIsDrawer(false);
       setSecretWord("");
     });
-    socket.on("chat:message", (message: Message) => setMessages(v => [...v, message].slice(-150)));
+    socket.on("chat:message", (message: Message) => { setMessages(v => [...v, message].slice(-150)); if (soundEnabled && message.system) playTone(680); });
+    socket.on("chat:private", (message: Message) => setMessages(v => [...v, { ...message, private: true }].slice(-150)));
     socket.on("draw:stroke", (stroke: Stroke) => {
       setStrokes(v => [...v, stroke].slice(-2500));
       renderStroke(stroke);
@@ -103,6 +109,7 @@ export default function App() {
     socket.on("draw:clear", () => { setStrokes([]); clearCanvas(); });
     socket.on("guess:result", (result: { correct: boolean; message: string }) => {
       setGuessResult(result.message);
+      if (soundEnabled && result.correct) { playTone(660); window.setTimeout(()=>playTone(880),100); }
     });
     socket.on("error:message", (message: string) => setNotice(message));
     socket.on("room:closed", () => {
@@ -260,7 +267,7 @@ export default function App() {
           <div className="join-row"><input value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} placeholder="ABCDE" maxLength={5} onKeyDown={e=>e.key==="Enter"&&joinRoom()}/><button className="secondary-button" onClick={joinRoom} disabled={!connected}>Join room</button></div>
           <p className="notice">{notice}</p>
         </div>
-        <div className="feature-strip"><span><Users size={15}/> 5–10 players</span><span><Upload size={15}/> Your own words</span><span><Sparkles size={15}/> No repeats per cycle</span></div>
+        <div className="feature-strip"><span><Users size={15}/> 2–10 players</span><span><Upload size={15}/> Your own words</span><span><Sparkles size={15}/> No repeats per cycle</span></div>
       </section>
       <footer>DRAW PARTY <span>·</span> MADE FOR FRIENDS</footer>
     </main>
@@ -326,9 +333,10 @@ export default function App() {
           </section>
 
           <section className="side-card chat-card">
-            <div className="section-heading"><h2>Guesses & chat</h2><span>LIVE</span></div>
-            <div className="message-list">{messages.map((m,i)=><div key={i} className={`message ${m.system?"system":""} ${m.correct?"correct":""}`}><b>{m.name}</b><span>{m.text}</span></div>)}<div ref={messagesEndRef}/></div>
-            <form className="chat-form" onSubmit={sendChat}><input value={chatInput} onChange={e=>setChatInput(e.target.value)} placeholder={isDrawer?"Chat with players…":"Type your guess…"} maxLength={100}/><button aria-label="Send"><Send size={16}/></button></form>
+            <div className="section-heading"><h2>💬 Doodle gossip</h2><div className="chat-heading-actions"><span>LIVE</span><button className="sound-toggle" type="button" onClick={()=>{soundEnabled=!soundEnabled;setSoundOn(soundEnabled);}} title={soundOn?"Mute sound effects":"Enable sound effects"}>{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button></div></div>
+            {isDrawer && game.phase === "playing" && <div className="private-chat-note">🤫 Your messages are private — only you can see them while you draw!</div>}
+            <div className="message-list">{messages.map((m,i)=><div key={i} className={`message ${m.system?"system":""} ${m.correct?"correct":""} ${m.private?"private-message":""}`}><b>{m.name}</b><span>{m.text}</span></div>)}<div ref={messagesEndRef}/></div>
+            <form className="chat-form" onSubmit={sendChat}><input value={chatInput} onChange={e=>setChatInput(e.target.value)} placeholder={isDrawer && game.phase === "playing" ? "Whisper to yourself…" : "Type your guess…"} maxLength={100}/><button aria-label="Send"><Send size={16}/></button></form>
           </section>
         </aside>
       </div>
