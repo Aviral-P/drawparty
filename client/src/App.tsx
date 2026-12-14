@@ -7,7 +7,7 @@ import {
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:3001";
 
-type Avatar = { face: string; hair: string; top: string; skinColor: string; hairColor: string; topColor: string };
+type Avatar = { face: string; hair: string; top: string; accessory: string; skinColor: string; hairColor: string; topColor: string };
 
 function AvatarSprite({ avatar, className = "" }: { avatar?: Avatar; className?: string }) {
   const a = avatar || { face: "round", hair: "curls", top: "hoodie", accessory: "none", skinColor: "#f2bd91", hairColor: "#513323", topColor: "#ff684f" };
@@ -106,7 +106,7 @@ function playTone(freq: number, duration = 0.12) {
 export default function App() {
   const [connected, setConnected] = useState(false);
   const [name, setName] = useState("");
-  const [avatar, setAvatar] = useState<Avatar>({ face: "round", hair: "crop", top: "shirt", skinColor: "#f2bd91", hairColor: "#513323", topColor: "#ff684f" });
+  const [avatar, setAvatar] = useState<Avatar>({ face: "smile", hair: "curls", top: "hoodie", accessory: "none", skinColor: "#f2bd91", hairColor: "#513323", topColor: "#ff684f" });
   const [turnIntro, setTurnIntro] = useState<{ drawerName: string; word?: string } | null>(null);
   const [joinCode, setJoinCode] = useState("");
   const [roomCode, setRoomCode] = useState("");
@@ -386,9 +386,10 @@ export default function App() {
             <div className="avatar-preview"><AvatarSprite avatar={avatar}/></div>
             <div className="avatar-controls"><label>BUILD YOUR CHARACTER</label>
               <div className="avatar-fields">
-                <select aria-label="Face style" value={avatar.face} onChange={e=>setAvatar(v=>({...v,face:e.target.value}))}>{[{v:"round",t:"Round face"},{v:"oval",t:"Oval face"},{v:"square",t:"Square face"},{v:"wink",t:"Wink"},{v:"glasses",t:"Glasses"},{v:"freckles",t:"Freckles"},{v:"smile",t:"Big smile"},{v:"serious",t:"Serious"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
-                <select aria-label="Hair style" value={avatar.hair} onChange={e=>setAvatar(v=>({...v,hair:e.target.value}))}>{[{v:"crop",t:"Short"},{v:"long",t:"Long"},{v:"curly",t:"Curly"},{v:"spiky",t:"Spiky"},{v:"bob",t:"Bob"},{v:"bun",t:"Bun"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
-                <select aria-label="Outfit" value={avatar.top} onChange={e=>setAvatar(v=>({...v,top:e.target.value}))}>{[{v:"tank",t:"Tank top"},{v:"shirt",t:"T-shirt"},{v:"suit",t:"Suit"},{v:"gown",t:"Gown"},{v:"frock",t:"Frock"},{v:"armor",t:"Armor"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
+                <select aria-label="Expression" value={avatar.face} onChange={e=>setAvatar(v=>({...v,face:e.target.value}))}>{[{v:"round",t:"Happy"},{v:"oval",t:"Oval"},{v:"square",t:"Square jaw"},{v:"wink",t:"Wink"},{v:"glasses",t:"Glasses"},{v:"freckles",t:"Freckles"},{v:"smile",t:"Big grin"},{v:"serious",t:"Serious"},{v:"sleepy",t:"Sleepy"},{v:"shocked",t:"Shocked"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
+                <select aria-label="Hair style" value={avatar.hair} onChange={e=>setAvatar(v=>({...v,hair:e.target.value}))}>{[{v:"crop",t:"Classic"},{v:"long",t:"Long"},{v:"curls",t:"Curly"},{v:"spikes",t:"Spiky"},{v:"bob",t:"Bob"},{v:"ponytail",t:"Ponytail"},{v:"afro",t:"Big afro"},{v:"mohawk",t:"Mohawk"},{v:"bald",t:"Bald"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
+                <select aria-label="Outfit" value={avatar.top} onChange={e=>setAvatar(v=>({...v,top:e.target.value}))}>{[{v:"hoodie",t:"Hoodie"},{v:"tee",t:"Graphic tee"},{v:"overalls",t:"Overalls"},{v:"suit",t:"Fancy suit"},{v:"dress",t:"Dress"},{v:"wizard",t:"Wizard"},{v:"astronaut",t:"Astronaut"},{v:"dino",t:"Dino suit"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
+                <select aria-label="Accessory" value={avatar.accessory || "none"} onChange={e=>setAvatar(v=>({...v,accessory:e.target.value}))}>{[{v:"none",t:"No accessory"},{v:"cap",t:"Cap"},{v:"crown",t:"Crown"},{v:"headphones",t:"Headphones"},{v:"flower",t:"Flower"},{v:"eyepatch",t:"Eyepatch"},{v:"mustache",t:"Mustache"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
               </div>
               <div className="avatar-colors"><label>Skin <input type="color" value={avatar.skinColor} onChange={e=>setAvatar(v=>({...v,skinColor:e.target.value}))}/></label><label>Hair <input type="color" value={avatar.hairColor} onChange={e=>setAvatar(v=>({...v,hairColor:e.target.value}))}/></label><label>Outfit <input type="color" value={avatar.topColor} onChange={e=>setAvatar(v=>({...v,topColor:e.target.value}))}/></label></div>
             </div>
