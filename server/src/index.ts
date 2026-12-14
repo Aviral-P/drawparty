@@ -321,14 +321,24 @@ io.on("connection", (socket: Socket) => {
     socket.to(room.code).emit("draw:stroke", stroke);
   });
 
-  socket.on("draw:undo", () => {
+  socket.on("draw:undo", (ack?: (result: any) => void) => {
     const room = rooms.get(playerRoom.get(socket.id) || "");
-    if (!room || room.phase !== "playing" || room.drawerId !== socket.id) return;
-    const lastId = room.strokes[room.strokes.length - 1]?.id;
-    if (lastId) {
-      room.strokes = room.strokes.filter(s => s.id !== lastId);
-      io.to(room.code).emit("draw:undo", room.strokes);
+    if (!room || room.phase !== "playing" || room.drawerId !== socket.id) {
+      ack?.({ error: "Only the current artist can undo drawings." });
+      return;
     }
+    const lastId = room.strokes[room.strokes.length - 1]?.id;
+    if (!lastId) {
+      ack?.({ strokes: room.strokes });
+      return;
+    }
+    // A single pointer gesture is made of many line segments sharing one id.
+    // Remove the complete gesture, not just its final segment.
+    let firstIndex = room.strokes.length - 1;
+    while (firstIndex > 0 && room.strokes[firstIndex - 1].id === lastId) firstIndex--;
+    room.strokes.splice(firstIndex);
+    io.to(room.code).emit("draw:undo", room.strokes);
+    ack?.({ strokes: room.strokes });
   });
 
   socket.on("draw:clear", () => {
