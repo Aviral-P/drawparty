@@ -10,7 +10,7 @@ const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:3001";
 type Player = { id: string; name: string; score: number; host: boolean; guessed?: boolean };
 type Message = { name: string; text: string; system?: boolean; correct?: boolean; private?: boolean };
 type Point = { x: number; y: number };
-type Stroke = { id: string; from: Point; to: Point; color: string; width: number };
+type Stroke = { id: string; from: Point; to: Point; color: string; width: number; kind?: "line" | "fill" };
 type GameState = {
   phase: "lobby" | "playing" | "roundEnd" | "gameEnd";
   drawerId?: string;
@@ -143,6 +143,7 @@ export default function App() {
     if (canvas) canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
   }
   function renderStroke(stroke: Stroke) {
+    if (stroke.kind === "fill") { floodFill(stroke.from, stroke.color); return; }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -158,6 +159,30 @@ export default function App() {
     ctx.stroke();
     ctx.restore();
   }
+
+  function floodFill(point: Point, fillColor: string) {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+    if (!canvas || !ctx) return;
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = image.data, w = canvas.width, h = canvas.height;
+    const x = Math.max(0, Math.min(w - 1, Math.floor(point.x))), y = Math.max(0, Math.min(h - 1, Math.floor(point.y)));
+    const i0 = (y * w + x) * 4;
+    const target = [d[i0] || 255, d[i0 + 1] || 255, d[i0 + 2] || 255];
+    const hex = fillColor.slice(1), fill = [parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)];
+    if (target.every((v,i) => v === fill[i])) return;
+    const seen = new Uint8Array(w*h), stack = [y*w+x];
+    while (stack.length) {
+      const p = stack.pop(); if (p === undefined || seen[p]) continue; seen[p] = 1;
+      const i = p*4, rgb = d[i+3] === 0 ? [255,255,255] : [d[i],d[i+1],d[i+2]];
+      if (Math.abs(rgb[0]-target[0])>35 || Math.abs(rgb[1]-target[1])>35 || Math.abs(rgb[2]-target[2])>35) continue;
+      d[i]=fill[0]; d[i+1]=fill[1]; d[i+2]=fill[2]; d[i+3]=255;
+      const px=p%w, py=Math.floor(p/w);
+      if(px>0) stack.push(p-1); if(px<w-1) stack.push(p+1); if(py>0) stack.push(p-w); if(py<h-1) stack.push(p+w);
+    }
+    ctx.putImageData(image,0,0);
+  }
+
   function redraw(list: Stroke[]) {
     clearCanvas();
     list.forEach(renderStroke);
@@ -226,6 +251,7 @@ export default function App() {
   function onPointerDown(event: React.PointerEvent<HTMLCanvasElement>) {
     if (!isDrawer || game.phase !== "playing") return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    if (tool === "fill") { const point=getPoint(event); const action: Stroke={id:"fill-"+socket.id+"-"+Date.now(),from:point,to:point,color,width:1,kind:"fill"}; renderStroke(action); setStrokes(v=>[...v,action].slice(-2500)); socket.emit("draw:stroke",action); return; }
     drawingRef.current = true;
     lastPointRef.current = getPoint(event);
     currentStrokeId.current = `${socket.id}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
