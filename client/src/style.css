@@ -47,3 +47,6 @@ body{background-color:#fff8df;background-image:radial-gradient(#f5c84b55 1.4px,t
 .leaderboard-row>span{font-size:23px}.leaderboard-row>strong{flex:1;font-size:14px}.leaderboard-row>b:last-child{font:900 12px 'DM Mono';white-space:nowrap}
 .leaderboard-modal>.primary-button{width:100%;margin-top:18px}
 @media(max-width:560px){.color-palette{max-width:205px;gap:4px}.color-palette button{width:19px;height:19px}.leaderboard-modal{padding:18px}.leaderboard-modal h2{font-size:21px}}
+
+/* Keep deliberate spaces between letters and between words visible. */
+.word-display strong{white-space:pre-wrap;letter-spacing:2px;line-height:1.5;text-align:center;padding:0 10px}
