@@ -77,3 +77,13 @@ body{background-color:#fff8df;background-image:radial-gradient(#f5c84b55 1.4px,t
 @keyframes introFade{from{opacity:0}to{opacity:1}}
 @keyframes introPop{from{transform:scale(.88)}to{transform:scale(1)}}
 @media(max-width:560px){.avatar-builder{align-items:flex-start;gap:9px;padding:9px}.avatar-preview{flex-basis:70px;height:91px}.avatar-preview>b{font-size:35px}.avatar-fields{gap:3px}.avatar-fields select{font-size:10px;padding:6px 1px}.avatar-colors{gap:6px}}
+
+/* Illustrated, layered SVG character avatars */
+.avatar-preview{background:linear-gradient(180deg,#fff8df,#ffe4a3);overflow:hidden}
+.avatar-sprite{display:block;width:100%;height:100%;overflow:visible}
+.avatar-preview .avatar-sprite{width:100%;height:100%;padding:2px}
+.custom-player-avatar{background:linear-gradient(180deg,#fff8df,#ffe4a3);overflow:hidden;padding:1px}
+.custom-player-avatar .avatar-sprite{width:100%;height:100%}
+.leaderboard-avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:48px;flex:0 0 42px;border:2px solid #29223f;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#fff8df,#ffe4a3);box-shadow:1px 1px 0 #29223f}
+.leaderboard-avatar .avatar-sprite{width:100%;height:100%}
+.avatar-fields select{min-height:34px}
