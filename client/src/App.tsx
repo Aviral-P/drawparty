@@ -36,7 +36,7 @@ function AvatarSprite({ avatar, className = "" }: { avatar?: Avatar; className?:
     : hair === "bob" || hair === "long"
     ? "M43 60 Q42 23 80 22 Q118 23 117 60 Q98 48 80 51 Q60 47 43 60Z"
     : hair === "bald" ? "" : "M43 60 Q42 23 80 22 Q118 23 117 60 Q98 48 80 51 Q60 47 43 60Z";
-  return <svg className={\`avatar-sprite \${className}\`} viewBox="0 0 160 220" role="img" aria-label="Custom goofy character avatar">
+  return <svg className={`avatar-sprite ${className}`} viewBox="0 0 160 220" role="img" aria-label="Custom goofy character avatar">
     <ellipse cx="80" cy="210" rx="43" ry="6" fill="#29223f" opacity=".14"/>
     {/* Hair behind the head */}
     {hair !== "bald" && <path d={hairBack} fill={a.hairColor} stroke={stroke} strokeWidth="4" strokeLinejoin="round"/>}
