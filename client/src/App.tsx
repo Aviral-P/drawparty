@@ -46,7 +46,7 @@ export default function App() {
   const [timeLeft, setTimeLeft] = useState(0);
   const [color, setColor] = useState("#242833");
   const [brushSize, setBrushSize] = useState(5);
-  const [tool, setTool] = useState<"brush" | "eraser">("brush");
+  const [tool, setTool] = useState<"brush" | "eraser" | "fill">("brush");
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [rounds, setRounds] = useState(2);
   const [roundSeconds, setRoundSeconds] = useState(80);
@@ -59,6 +59,7 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [guessResult, setGuessResult] = useState("");
   const [soundOn, setSoundOn] = useState(true);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
 
   useEffect(() => {
     socket = io(SERVER_URL, { transports: ["websocket", "polling"] });
@@ -95,7 +96,7 @@ export default function App() {
     socket.on("game:tick", (seconds: number) => setTimeLeft(seconds));
     socket.on("game:hint", (hint: string) => setGame(g => ({ ...g, hint })));
     socket.on("game:ended", (data) => {
-      setGame({ phase: "gameEnd", round: data?.round, totalRounds: data?.totalRounds });
+      setGame({ phase: "gameEnd", round: data?.round, totalRounds: data?.totalRounds }); setShowLeaderboard(true);
       setIsDrawer(false);
       setSecretWord("");
     });
@@ -300,8 +301,8 @@ export default function App() {
           </div>
           {isDrawer && game.phase === "playing" && <div className="drawing-tools">
             <button className={tool==="brush"?"active":""} onClick={()=>setTool("brush")} title="Brush"><Brush size={17}/></button>
-            <button className={tool==="eraser"?"active":""} onClick={()=>setTool("eraser")} title="Eraser"><Eraser size={17}/></button>
-            <input type="color" value={color} onChange={e=>setColor(e.target.value)} title="Brush color"/>
+            <button className={tool==="eraser"?"active":""} onClick={()=>setTool("eraser")} title="Eraser"><Eraser size={17}/></button><button className={tool==="fill"?"active":""} onClick={()=>setTool("fill")} title="Fill bucket">🪣</button>
+            <div className="color-palette">{["#242833","#e74c3c","#ff8c42","#f1c40f","#2ecc71","#1abc9c","#3498db","#6c5ce7","#e84393","#8e5a2a","#ffffff"].map(c=><button key={c} type="button" title={c} aria-label={c} className={color===c?"selected":""} style={{backgroundColor:c}} onClick={()=>setColor(c)}/>)}</div><input type="color" value={color} onChange={e=>setColor(e.target.value)} title="Custom pen color"/>
             <div className="size-control"><span>SIZE</span><input type="range" min="2" max="18" value={brushSize} onChange={e=>setBrushSize(Number(e.target.value))}/></div>
             <button onClick={undoStroke} title="Undo last stroke"><RotateCcw size={16}/></button>
             <button onClick={clearBoard} title="Clear canvas"><Trash2 size={16}/></button>
@@ -313,7 +314,7 @@ export default function App() {
           <section className="side-card players-card">
             <div className="section-heading"><h2><Users size={16}/> Players</h2><span>{players.length}/10</span></div>
             <div className="player-list">{sortedPlayers.map((p,index)=><div className="player-row" key={p.id}>
-              <div className={`player-avatar avatar-${index%5}`}>{p.name.slice(0,1).toUpperCase()}</div>
+              <div className={`player-avatar avatar-${index%5}`}>{["🐸","🦄","🐙","🦊","🐼","🐵","🐥","🦖","🐧","🐝"][Math.abs([...p.name].reduce((n,ch)=>n+ch.charCodeAt(0),0))%10]}</div>
               <div className="player-name">{p.name}{p.host && <small>HOST</small>}{p.id===game.drawerId && <Pencil size={12} className="artist-icon"/>}</div>
               <b className="player-score">{p.score}</b>
             </div>)}</div>
@@ -340,7 +341,7 @@ export default function App() {
           </section>
         </aside>
       </div>
-      <footer className="game-footer">DRAW PARTY <span>·</span> PRIVATE GAME NIGHT</footer>
+      {showLeaderboard && game.phase === "gameEnd" && <div className="leaderboard-backdrop"><section className="leaderboard-modal"><h2>🏆 THE DOODLE CHAMPIONS!</h2><p>Final scores are in!</p>{sortedPlayers.map((p,i)=><div className="leaderboard-row" key={p.id}><b>{["🥇","🥈","🥉"][i]||("#"+(i+1))}</b><span>{["🐸","🦄","🐙","🦊","🐼","🐵","🐥","🦖","🐧","🐝"][Math.abs([...p.name].reduce((n,ch)=>n+ch.charCodeAt(0),0))%10]}</span><strong>{p.name}</strong><b>{p.score} pts</b></div>)}<button className="primary-button" onClick={()=>setShowLeaderboard(false)}>Back to the party</button></section></div>}<footer className="game-footer">DRAW PARTY <span>·</span> PRIVATE GAME NIGHT</footer>
     </main>
   );
 }
