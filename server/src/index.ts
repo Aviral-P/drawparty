@@ -7,7 +7,7 @@ import { Server, Socket } from "socket.io";
 const PORT = Number(process.env.PORT || 3001);
 const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN || "http://localhost:5173").split(",").map(s => s.trim());
 const MAX_PLAYERS = 10;
-const MIN_PLAYERS = 5;
+const MIN_PLAYERS = 2;
 const DEFAULT_WORDS = ["cat","rocket","pizza","guitar","rainbow","penguin","castle","bicycle","volcano","astronaut","toothbrush","watermelon"];
 const app = express();
 app.use(cors({ origin: CLIENT_ORIGINS }));
