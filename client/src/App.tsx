@@ -335,10 +335,21 @@ export default function App() {
     setChatInput("");
   }
   function getPoint(event: React.PointerEvent<HTMLCanvasElement>): Point {
-    const rect = event.currentTarget.getBoundingClientRect();
+    const canvas = event.currentTarget;
+    const rect = canvas.getBoundingClientRect();
+
+    // The canvas uses object-fit: contain inside a responsive frame.
+    // Map pointer coordinates to the actual rendered canvas content,
+    // excluding any letterboxed space around it.
+    const scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+    const renderedWidth = canvas.width * scale;
+    const renderedHeight = canvas.height * scale;
+    const offsetX = (rect.width - renderedWidth) / 2;
+    const offsetY = (rect.height - renderedHeight) / 2;
+
     return {
-      x: (event.clientX - rect.left) * (event.currentTarget.width / rect.width),
-      y: (event.clientY - rect.top) * (event.currentTarget.height / rect.height)
+      x: Math.max(0, Math.min(canvas.width, (event.clientX - rect.left - offsetX) / scale)),
+      y: Math.max(0, Math.min(canvas.height, (event.clientY - rect.top - offsetY) / scale))
     };
   }
   function onPointerDown(event: React.PointerEvent<HTMLCanvasElement>) {
