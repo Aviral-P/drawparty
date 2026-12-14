@@ -154,16 +154,29 @@ function startTurn(room: Room) {
       if (room.duration <= 0) endTurn(room);
     }, 1000);
   }, 3000);
-  room.hintTimer = setTimeout(() => {
+  const revealedHintIndexes: number[] = [];
+  const revealNextHint = () => {
     if (room.phase !== "playing" || !room.currentWord) return;
     const chars = [...room.currentWord];
-    const indexes = chars.map((c,i) => /[a-z0-9]/i.test(c) ? i : -1).filter(i => i >= 0);
-    if (indexes.length) {
-      const reveal = indexes[randomInt(indexes.length)];
-      const hint = chars.map((c,i) => i === reveal ? c : /[a-z0-9]/i.test(c) ? "_" : c).join("").split(" ").map(part => [...part].join(" ")).join("   ");
-      io.to(room.code).emit("game:hint", hint);
+    const candidates = chars
+      .map((c, i) => /[a-z0-9]/i.test(c) && !revealedHintIndexes.includes(i) ? i : -1)
+      .filter(i => i >= 0);
+    if (!candidates.length) return;
+
+    revealedHintIndexes.push(candidates[randomInt(candidates.length)]);
+    const hint = chars
+      .map((c, i) => revealedHintIndexes.includes(i) ? c : /[a-z0-9]/i.test(c) ? "_" : c)
+      .join("")
+      .split(" ")
+      .map(part => [...part].join(" "))
+      .join("   ");
+    io.to(room.code).emit("game:hint", hint);
+
+    if (revealedHintIndexes.length < 3 && revealedHintIndexes.length < chars.filter(c => /[a-z0-9]/i.test(c)).length) {
+      room.hintTimer = setTimeout(revealNextHint, Math.max(1000, Math.floor(room.roundSeconds * 1000 * 0.2)));
     }
-  }, Math.min(25000, Math.floor(room.roundSeconds * 1000 * 0.35)));
+  };
+  room.hintTimer = setTimeout(revealNextHint, Math.min(25000, Math.floor(room.roundSeconds * 1000 * 0.25)));
 }
 function removePlayer(socket: Socket) {
   const code = playerRoom.get(socket.id);
