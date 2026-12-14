@@ -122,7 +122,7 @@ export default function App() {
   useEffect(() => { redraw(strokes); }, [strokes]);
 
   const sortedPlayers = useMemo(() => [...players].sort((a,b) => b.score - a.score), [players]);
-  const canStart = host && players.length >= 5 && players.length <= 10 && wordCount >= 10;
+  const canStart = host && players.length >= 2 && players.length <= 10 && wordCount >= 10;
   const gameActive = game.phase === "playing" || game.phase === "roundEnd";
 
   function resetRoom() {
@@ -160,7 +160,7 @@ export default function App() {
       if (res?.error) setNotice(res.error);
       else {
         setRoomCode(res.code); setPlayers(res.players); setHost(true);
-        setNotice("Room created. Invite 4–9 friends to join.");
+        setNotice("Room created. Invite 1–9 friends to join.");
       }
     });
   }
@@ -310,7 +310,7 @@ export default function App() {
               <div className="player-name">{p.name}{p.host && <small>HOST</small>}{p.id===game.drawerId && <Pencil size={12} className="artist-icon"/>}</div>
               <b className="player-score">{p.score}</b>
             </div>)}</div>
-            {players.length < 5 && <p className="muted-small">Need {5-players.length} more player{5-players.length===1?"":"s"} to start.</p>}
+            {players.length < 2 && <p className="muted-small">Need {2-players.length} more player{2-players.length===1?"":"s"} to start.</p>}
           </section>
 
           <section className="side-card words-card">
