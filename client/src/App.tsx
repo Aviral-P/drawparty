@@ -11,36 +11,63 @@ type Avatar = { face: string; hair: string; top: string; skinColor: string; hair
 
 function AvatarSprite({ avatar, className = "" }: { avatar?: Avatar; className?: string }) {
   const a = avatar || { face: "round", hair: "crop", top: "shirt", skinColor: "#f2bd91", hairColor: "#513323", topColor: "#ff684f" };
-  const facePath = a.face === "oval" ? "M50 28 C34 28 29 42 31 58 C33 76 41 84 50 84 C59 84 67 76 69 58 C71 42 66 28 50 28Z" : a.face === "square" ? "M31 36 Q31 29 40 29 H60 Q69 29 69 38 L67 65 Q64 82 50 84 Q36 82 33 65Z" : "M50 27 C35 27 29 39 30 55 C30 73 39 84 50 84 C61 84 70 73 70 55 C71 39 65 27 50 27Z";
-  const hairBack = a.hair === "long" || a.hair === "bob" ? "M27 48 Q22 14 50 14 Q79 14 73 49 L75 91 L64 91 L65 57 L35 57 L35 91 L25 91Z" : a.hair === "curly" ? "M27 48 Q18 18 37 19 Q41 5 54 16 Q72 8 75 30 Q82 42 70 55 L30 55Z" : a.hair === "spiky" ? "M28 48 L24 29 L39 35 L37 13 L51 30 L61 12 L63 34 L79 25 L71 53 L30 55Z" : a.hair === "bun" ? "M29 48 Q24 19 50 20 Q76 19 71 49 L70 61 L30 61Z M61 17 C60 5 77 5 79 17 C80 29 65 31 61 17" : "M28 49 Q25 20 50 20 Q75 20 72 49 L66 43 Q50 34 34 45Z";
-  const fringe = a.hair === "long" ? "M29 42 Q32 13 51 18 Q70 17 72 43 Q59 33 51 34 Q40 34 29 42Z" : a.hair === "curly" ? "M29 43 Q25 23 39 26 Q43 11 53 25 Q67 13 72 38 Q61 32 55 36 Q42 29 29 43Z" : a.hair === "spiky" ? "M28 42 L27 24 L40 33 L43 14 L53 32 L66 17 L69 43Z" : "M29 42 Q32 18 51 19 Q69 18 72 42 Q61 32 51 35 Q39 33 29 42Z";
-  const topPath = a.top === "tank"
-    ? "M36 84 L45 84 L50 94 L55 84 L64 84 L68 91 L65 119 H35 L32 91Z"
-    : a.top === "suit"
-    ? "M25 91 L38 83 L44 91 L50 85 L56 91 L62 83 L75 91 L81 121 H19Z"
-    : a.top === "gown"
-    ? "M38 84 L45 84 L50 94 L55 84 L62 84 L67 92 L91 121 H9 L33 92Z"
-    : a.top === "frock"
-    ? "M38 84 L45 84 L50 94 L55 84 L62 84 L69 92 L86 121 H14 L31 92Z"
-    : a.top === "armor"
-    ? "M23 91 L34 82 L44 87 L50 83 L56 87 L66 82 L77 91 L82 121 H18Z"
-    : "M24 91 L33 84 L42 84 L50 94 L58 84 L67 84 L76 91 L83 121 H17Z";
-  return <svg className={`avatar-sprite ${className}`} viewBox="0 0 100 122" role="img" aria-label="Custom cartoon avatar">
-    <path d={topPath} fill={a.topColor} stroke="#29223f" strokeWidth="2.5" strokeLinejoin="round"/>
-    {a.top === "tank" && <><path d="M38 85 L44 85 L49 95 L44 97Z" fill={a.topColor} stroke="#29223f" strokeWidth="1.5"/><path d="M62 85 L56 85 L51 95 L56 97Z" fill={a.topColor} stroke="#29223f" strokeWidth="1.5"/><path d="M35 101 H65" stroke="#29223f" strokeWidth="1.5"/></>}
-    {a.top === "shirt" && <><path d="M24 91 L33 84 L42 84 L50 94 L58 84 L67 84 L76 91 L68 104 L64 95 L64 119 H36 L36 95 L32 104Z" fill={a.topColor} stroke="#29223f" strokeWidth="1.5"/><path d="M45 89 L50 96 L55 89" fill="none" stroke="#29223f" strokeWidth="1.5"/></>}
-    {a.top === "suit" && <><path d="M42 84 L50 96 L43 119 L29 92Z" fill="#fff8df" stroke="#29223f" strokeWidth="1.5"/><path d="M58 84 L50 96 L57 119 L71 92Z" fill="#fff8df" stroke="#29223f" strokeWidth="1.5"/><path d="M47 97 L53 97 L55 109 L50 115 L45 109Z" fill="#c83e4d" stroke="#29223f" strokeWidth="1"/></>}
-    {a.top === "gown" && <><path d="M35 91 Q50 98 65 91 L91 121 H9Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/><path d="M50 98 V119" stroke="#fff8df" strokeWidth="1.5" opacity=".8"/></>}
-    {a.top === "frock" && <><path d="M34 92 Q50 100 66 92 L86 121 H14Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/><path d="M24 109 Q50 115 76 109" fill="none" stroke="#fff8df" strokeWidth="2"/></>}
-    {a.top === "armor" && <><path d="M24 91 L34 83 L43 88 L50 84 L57 88 L66 83 L76 91 L68 104 L64 96 L62 120 H38 L36 96 L32 104Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/><path d="M34 85 L23 87 L17 97 L29 103 L39 94Z M66 85 L77 87 L83 97 L71 103 L61 94Z" fill="#9aa7b7" stroke="#29223f" strokeWidth="2"/><path d="M50 91 L61 101 L57 117 H43 L39 101Z" fill="#c5d0dc" stroke="#29223f" strokeWidth="2"/><path d="M50 93 V115 M43 101 H57" stroke="#657386" strokeWidth="1.5"/><path d="M39 88 L50 95 L61 88" fill="none" stroke="#e9f0f6" strokeWidth="2"/></>}
-    <path d="M43 75 L57 75 L58 91 Q50 98 42 91Z" fill={a.skinColor} stroke="#29223f" strokeWidth="2"/>
-    <path d={hairBack} fill={a.hairColor} stroke="#29223f" strokeWidth="2.5" strokeLinejoin="round"/>
-    <path d={facePath} fill={a.skinColor} stroke="#29223f" strokeWidth="2.5"/>
-    <path d={fringe} fill={a.hairColor} stroke="#29223f" strokeWidth="2.5" strokeLinejoin="round"/>
-    <path d="M39 54 Q43 51 46 54" fill="none" stroke="#29223f" strokeWidth="2" strokeLinecap="round"/><path d="M55 54 Q59 51 62 54" fill="none" stroke="#29223f" strokeWidth="2" strokeLinecap="round"/>
-    {a.face === "wink" ? <><path d="M38 62 Q42 58 46 62" fill="none" stroke="#29223f" strokeWidth="2.5" strokeLinecap="round"/><ellipse cx="59" cy="61" rx="2.5" ry="4" fill="#29223f"/></> : a.face === "glasses" ? <><circle cx="42" cy="62" r="7" fill="none" stroke="#29223f" strokeWidth="2"/><circle cx="59" cy="62" r="7" fill="none" stroke="#29223f" strokeWidth="2"/><path d="M49 62 H52" stroke="#29223f" strokeWidth="2"/></> : <><ellipse cx="42" cy="62" rx="2.5" ry="4" fill="#29223f"/><ellipse cx="59" cy="62" rx="2.5" ry="4" fill="#29223f"/></>}
-    <path d={a.face === "smile" ? "M42 71 Q50 82 59 71" : a.face === "serious" ? "M44 74 H57" : "M44 72 Q50 78 56 72"} fill="none" stroke="#9c3f45" strokeWidth="2.5" strokeLinecap="round"/>
-    {a.face === "freckles" && <g fill="#a85f4c"><circle cx="35" cy="68" r="1.2"/><circle cx="39" cy="71" r="1.2"/><circle cx="65" cy="68" r="1.2"/><circle cx="61" cy="71" r="1.2"/></g>}
+  const face = a.face;
+  const hair = a.hair;
+  const outfit = a.top;
+  const faceShape = face === "oval"
+    ? "M80 28 C61 28 53 45 55 67 C57 89 67 101 80 101 C93 101 103 89 105 67 C107 45 99 28 80 28Z"
+    : face === "square"
+    ? "M58 43 Q58 31 70 31 H90 Q102 31 102 43 L99 78 Q95 99 80 102 Q65 99 61 78Z"
+    : "M80 28 C62 28 54 43 55 65 C56 87 66 101 80 101 C94 101 104 87 105 65 C106 43 98 28 80 28Z";
+  const hairCap = hair === "curly"
+    ? "M54 60 Q46 35 62 34 Q64 17 78 29 Q92 15 101 35 Q117 35 106 61 L99 55 Q80 43 60 57Z"
+    : hair === "spiky"
+    ? "M55 57 L50 34 L67 43 L68 18 L81 39 L96 17 L96 43 L113 32 L105 61Z"
+    : hair === "long" || hair === "bob"
+    ? "M53 61 Q48 22 80 21 Q113 22 107 62 L109 126 L96 130 L98 61 L62 61 L64 130 L51 126Z"
+    : hair === "bun"
+    ? "M55 61 Q50 27 80 25 Q110 27 105 61 L99 58 L61 58Z M94 26 Q91 8 108 10 Q123 14 111 30Z"
+    : "M54 60 Q51 23 80 23 Q109 23 106 60 L98 51 Q80 43 62 53Z";
+  const fringe = hair === "spiky"
+    ? "M55 55 L52 32 L68 44 L69 20 L82 42 L97 19 L98 45 L108 35 L105 60Z"
+    : hair === "curly"
+    ? "M55 57 Q48 34 64 34 Q65 18 79 30 Q93 17 101 36 Q115 34 105 59 Q94 48 81 51 Q67 46 55 57Z"
+    : "M55 57 Q56 26 80 26 Q104 26 105 57 Q94 47 80 48 Q67 46 55 57Z";
+  const torso = outfit === "tank"
+    ? "M61 111 L70 108 L74 120 L80 126 L86 120 L90 108 L99 111 L109 137 L103 164 H57 L51 137Z"
+    : outfit === "suit"
+    ? "M55 113 L69 106 L80 119 L91 106 L105 113 L112 164 H48Z"
+    : outfit === "gown"
+    ? "M65 111 L73 108 L80 121 L87 108 L95 111 L103 135 L128 184 Q80 198 32 184 L57 135Z"
+    : outfit === "frock"
+    ? "M64 111 L73 108 L80 121 L87 108 L96 111 L105 137 L119 177 Q80 188 41 177 L55 137Z"
+    : outfit === "armor"
+    ? "M54 113 L68 105 L80 116 L92 105 L106 113 L114 164 H46Z"
+    : "M54 113 L68 106 L74 119 L80 125 L86 119 L92 106 L106 113 L112 164 H48Z";
+  return <svg className={`avatar-sprite ${className}`} viewBox="0 0 160 218" role="img" aria-label="Custom illustrated full-body avatar">
+    <ellipse cx="80" cy="207" rx="39" ry="6" fill="#29223f" opacity=".13"/>
+    {/* legs and shoes */}
+    {outfit !== "gown" && outfit !== "frock" && <><path d="M64 158 L96 158 L94 197 L84 202 L78 198 L76 202 L65 197Z" fill={a.skinColor} stroke="#29223f" strokeWidth="3" strokeLinejoin="round"/><path d="M61 194 Q71 190 79 198 L77 207 H52 Q51 199 61 194Z M84 198 Q94 190 101 194 Q110 199 108 207 H82Z" fill="#393044" stroke="#29223f" strokeWidth="3"/></>}
+    {(outfit === "gown" || outfit === "frock") && <><path d="M58 178 L78 178 L75 199 L63 202Z M82 178 L102 178 L97 202 L85 199Z" fill={a.skinColor} stroke="#29223f" strokeWidth="2.5"/><path d="M58 198 Q69 193 77 201 L76 208 H51 Q50 202 58 198Z M85 201 Q95 193 103 198 Q110 202 108 208 H84Z" fill="#393044" stroke="#29223f" strokeWidth="2.5"/></>}
+    {/* arms behind the outfit */}
+    <path d="M56 119 Q47 122 44 140 L39 160 Q37 168 44 169 Q50 170 53 160 L65 137Z M104 119 Q113 122 116 140 L121 160 Q123 168 116 169 Q110 170 107 160 L95 137Z" fill={a.skinColor} stroke="#29223f" strokeWidth="3" strokeLinejoin="round"/>
+    {/* outfit silhouette */}
+    <path d={torso} fill={a.topColor} stroke="#29223f" strokeWidth="3.2" strokeLinejoin="round"/>
+    {outfit === "tank" && <><path d="M66 109 L73 109 L80 125 L87 109 L94 109" fill="none" stroke="#29223f" strokeWidth="3"/><path d="M59 151 H101" stroke="#29223f" strokeWidth="1.5" opacity=".35"/></>}
+    {outfit === "shirt" && <><path d="M54 113 L42 119 L48 139 L61 135 L58 164 H102 L99 135 L112 139 L118 119 L106 113 L96 108 L80 127 L64 108Z" fill={a.topColor} stroke="#29223f" strokeWidth="2.5" strokeLinejoin="round"/><path d="M69 109 L80 127 L91 109 L86 137 L80 144 L74 137Z" fill="#fff8df" stroke="#29223f" strokeWidth="2"/><path d="M80 145 V161" stroke="#29223f" strokeWidth="1.5"/></>}
+    {outfit === "suit" && <><path d="M68 107 L80 126 L92 107 L105 113 L95 145 L80 132 L65 145 L55 113Z" fill="#fff8df" stroke="#29223f" strokeWidth="2.5"/><path d="M68 108 L80 126 L72 153 L57 115Z M92 108 L80 126 L88 153 L103 115Z" fill={a.topColor} stroke="#29223f" strokeWidth="2.5"/><path d="M76 129 L84 129 L87 151 L80 158 L73 151Z" fill="#c83e4d" stroke="#29223f" strokeWidth="1.5"/></>}
+    {outfit === "gown" && <><path d="M56 139 Q80 153 104 139 L128 184 Q80 202 32 184Z" fill={a.topColor} stroke="#29223f" strokeWidth="3"/><path d="M80 145 V187" stroke="#fff8df" strokeWidth="2" opacity=".8"/><path d="M44 179 Q80 190 116 179" fill="none" stroke="#fff8df" strokeWidth="2" opacity=".75"/></>}
+    {outfit === "frock" && <><path d="M55 139 Q80 153 105 139 L119 177 Q80 190 41 177Z" fill={a.topColor} stroke="#29223f" strokeWidth="3"/><path d="M53 150 Q80 161 107 150" fill="none" stroke="#fff8df" strokeWidth="2"/><path d="M80 151 V184" stroke="#fff8df" strokeWidth="1.5" opacity=".8"/><path d="M58 163 Q80 170 102 163" fill="none" stroke="#29223f" strokeWidth="2"/></>}
+    {outfit === "armor" && <><path d="M54 114 L43 119 L37 137 L54 145 L64 132Z M106 114 L117 119 L123 137 L106 145 L96 132Z" fill="#8797aa" stroke="#29223f" strokeWidth="3"/><path d="M80 118 L99 130 L94 161 H66 L61 130Z" fill="#c5d0dc" stroke="#29223f" strokeWidth="3"/><path d="M80 121 L91 133 L87 156 H73 L69 133Z" fill="#91a4b9" stroke="#657386" strokeWidth="2"/><path d="M80 123 V157 M68 137 H92 M66 151 H94" stroke="#657386" strokeWidth="2"/><path d="M65 112 L80 123 L95 112" fill="none" stroke="#eef4fa" strokeWidth="3"/><path d="M51 145 L61 151 L58 162 H49Z M109 145 L99 151 L102 162 H111Z" fill="#8797aa" stroke="#29223f" strokeWidth="2.5"/><path d="M73 163 L80 168 L87 163" fill="none" stroke="#657386" strokeWidth="2"/></>}
+    {/* neck and head */}
+    <path d="M71 91 H89 L91 111 Q80 119 69 111Z" fill={a.skinColor} stroke="#29223f" strokeWidth="2.5"/>
+    <path d={hairCap} fill={a.hairColor} stroke="#29223f" strokeWidth="3" strokeLinejoin="round"/>
+    <path d={faceShape} fill={a.skinColor} stroke="#29223f" strokeWidth="3"/>
+    <path d={fringe} fill={a.hairColor} stroke="#29223f" strokeWidth="3" strokeLinejoin="round"/>
+    <path d="M65 63 Q71 59 76 63 M84 63 Q89 59 95 63" fill="none" stroke="#29223f" strokeWidth="2.5" strokeLinecap="round"/>
+    {face === "wink" ? <><path d="M65 72 Q70 67 76 72" fill="none" stroke="#29223f" strokeWidth="3" strokeLinecap="round"/><ellipse cx="90" cy="72" rx="3" ry="5" fill="#29223f"/></> : face === "glasses" ? <><circle cx="70" cy="72" r="9" fill="none" stroke="#29223f" strokeWidth="2.5"/><circle cx="90" cy="72" r="9" fill="none" stroke="#29223f" strokeWidth="2.5"/><path d="M79 72 H81" stroke="#29223f" strokeWidth="2.5"/></> : <><ellipse cx="70" cy="72" rx="3" ry="5" fill="#29223f"/><ellipse cx="90" cy="72" rx="3" ry="5" fill="#29223f"/></>}
+    <path d={face === "smile" ? "M68 84 Q80 96 92 84" : face === "serious" ? "M72 86 H88" : "M72 84 Q80 91 88 84"} fill="none" stroke="#9c3f45" strokeWidth="3" strokeLinecap="round"/>
+    {face === "freckles" && <g fill="#a85f4c"><circle cx="61" cy="80" r="1.8"/><circle cx="66" cy="84" r="1.8"/><circle cx="99" cy="80" r="1.8"/><circle cx="94" cy="84" r="1.8"/></g>}
   </svg>;
 }
 type Player = { id: string; name: string; score: number; host: boolean; guessed?: boolean; avatar?: Avatar };
