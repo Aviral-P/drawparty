@@ -20,7 +20,8 @@ const io = new Server(httpServer, {
   pingInterval: 25000
 });
 
-type Player = { id: string; name: string; score: number; host: boolean; guessed: boolean };
+type Avatar = { face: string; hair: string; top: string; skinColor: string; hairColor: string; topColor: string };
+type Player = { id: string; name: string; score: number; host: boolean; guessed: boolean; avatar: Avatar };
 type Point = { x: number; y: number };
 type Stroke = { id: string; from: Point; to: Point; color: string; width: number; kind?: "line" | "fill" };
 type Message = { name: string; text: string; system?: boolean; correct?: boolean };
@@ -53,7 +54,7 @@ function drawWord(room: Room): string {
   return room.queue.pop()!;
 }
 function safePlayers(room: Room) {
-  return room.players.map(({ id, name, score, host, guessed }) => ({ id, name, score, host, guessed }));
+  return room.players.map(({ id, name, score, host, guessed, avatar }) => ({ id, name, score, host, guessed, avatar }));
 }
 function roomState(room: Room) {
   return {
@@ -108,6 +109,7 @@ function endTurn(room: Room) {
   if (room.phase !== "playing") return;
   clearTimers(room);
   const answer = room.currentWord;
+  if (!room.players.some(p => p.id !== room.drawerId && p.guessed)) io.to(room.code).emit("game:no-guesses");
   room.phase = "roundEnd";
   sendGameState(room);
   if (answer) message(room, { name: "DrawParty", text: `The word was "${answer}".`, system: true });
@@ -138,8 +140,20 @@ function startTurn(room: Room) {
   room.players.forEach(p => p.guessed = false);
   io.to(room.code).emit("draw:clear");
   sendGameState(room);
+  io.to(room.code).except(artist.id).emit("turn:intro", { drawerName: artist.name });
+  io.to(artist.id).emit("turn:intro", { drawerName: artist.name, word: room.currentWord });
   io.to(artist.id).emit("game:word", room.currentWord);
   message(room, { name: "DrawParty", text: `${artist.name} is drawing.`, system: true });
+  room.transition = setTimeout(() => {
+    if (room.phase !== "playing" || room.drawerId !== artist.id) return;
+    io.to(room.code).emit("turn:ready");
+    room.transition = undefined;
+    room.timer = setInterval(() => {
+      room.duration = Math.max(0, room.duration - 1);
+      io.to(room.code).emit("game:tick", room.duration);
+      if (room.duration <= 0) endTurn(room);
+    }, 1000);
+  }, 3000);
   room.hintTimer = setTimeout(() => {
     if (room.phase !== "playing" || !room.currentWord) return;
     const chars = [...room.currentWord];
@@ -150,11 +164,6 @@ function startTurn(room: Room) {
       io.to(room.code).emit("game:hint", hint);
     }
   }, Math.min(25000, Math.floor(room.roundSeconds * 1000 * 0.35)));
-  room.timer = setInterval(() => {
-    room.duration = Math.max(0, room.duration - 1);
-    io.to(room.code).emit("game:tick", room.duration);
-    if (room.duration <= 0) endTurn(room);
-  }, 1000);
 }
 function removePlayer(socket: Socket) {
   const code = playerRoom.get(socket.id);
@@ -179,6 +188,11 @@ function removePlayer(socket: Socket) {
   if (room.phase === "playing" && room.players.length < MIN_PLAYERS) endGame(room);
   emitRoom(room);
 }
+function cleanAvatar(input: any): Avatar {
+  const faces=["😀","😎","🤡","😈","🥸","🤓","😹","👽","🥴","🤠"], hairs=["💇","🦱","🦰","🦳","🧑‍🦲","🎀","🪮","👑"], tops=["👕","🎽","🤵","👗","🧥"];
+  const hex=(v:unknown,f:string)=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v:f;
+  return {face:faces.includes(input?.face)?input.face:"😀",hair:hairs.includes(input?.hair)?input.hair:"💇",top:tops.includes(input?.top)?input.top:"👕",skinColor:hex(input?.skinColor,"#f2bd91"),hairColor:hex(input?.hairColor,"#513323"),topColor:hex(input?.topColor,"#ff684f")};
+}
 function validName(input: unknown) {
   return typeof input === "string" ? input.trim().replace(/\s+/g, " ").slice(0, 18) : "";
 }
@@ -192,12 +206,12 @@ function cleanWords(input: unknown): string[] {
 }
 
 io.on("connection", (socket: Socket) => {
-  socket.on("room:create", ({ name }, ack) => {
+  socket.on("room:create", ({ name, avatar }, ack) => {
     const playerName = validName(name);
     if (!playerName) return ack?.({ error: "Enter a nickname first." });
     let code = makeCode();
     while (rooms.has(code)) code = makeCode();
-    const player: Player = { id: socket.id, name: playerName, score: 0, host: true, guessed: false };
+    const player: Player = { id: socket.id, name: playerName, score: 0, host: true, guessed: false, avatar: cleanAvatar(avatar) };
     const room: Room = {
       code, hostId: socket.id, players: [player], words: [...DEFAULT_WORDS], queue: [],
       phase: "lobby", round: 1, totalRounds: 2, turn: 0, duration: 80, roundSeconds: 80,
@@ -211,7 +225,7 @@ io.on("connection", (socket: Socket) => {
     socket.emit("room:state", roomState(room));
   });
 
-  socket.on("room:join", ({ name, code: rawCode }, ack) => {
+  socket.on("room:join", ({ name, code: rawCode, avatar }, ack) => {
     const code = String(rawCode || "").trim().toUpperCase();
     const room = rooms.get(code);
     const playerName = validName(name);
@@ -220,7 +234,7 @@ io.on("connection", (socket: Socket) => {
     if (room.phase !== "lobby") return ack?.({ error: "This game has already started." });
     if (room.players.length >= MAX_PLAYERS) return ack?.({ error: "This room is full (10 players maximum)." });
     if (room.players.some(p => p.name.toLowerCase() === playerName.toLowerCase())) return ack?.({ error: "That nickname is already taken." });
-    const player: Player = { id: socket.id, name: playerName, score: 0, host: false, guessed: false };
+    const player: Player = { id: socket.id, name: playerName, score: 0, host: false, guessed: false, avatar: cleanAvatar(avatar) };
     room.players.push(player);
     playerRoom.set(socket.id, code);
     socket.join(code);
