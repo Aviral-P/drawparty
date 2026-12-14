@@ -20,7 +20,7 @@ const io = new Server(httpServer, {
   pingInterval: 25000
 });
 
-type Avatar = { face: string; hair: string; top: string; skinColor: string; hairColor: string; topColor: string };
+type Avatar = { face: string; hair: string; top: string; accessory: string; skinColor: string; hairColor: string; topColor: string };
 type Player = { id: string; name: string; score: number; host: boolean; guessed: boolean; avatar: Avatar };
 type Point = { x: number; y: number };
 type Stroke = { id: string; from: Point; to: Point; color: string; width: number; kind?: "line" | "fill" };
@@ -202,9 +202,20 @@ function removePlayer(socket: Socket) {
   emitRoom(room);
 }
 function cleanAvatar(input: any): Avatar {
-  const faces=["round","oval","square","wink","glasses","freckles","smile","serious"], hairs=["crop","long","curly","spiky","bob","bun"], tops=["tank","shirt","suit","gown","frock","armor"];
+  const faces=["round","oval","square","wink","glasses","freckles","smile","serious","sleepy","shocked"];
+  const hairs=["crop","long","curls","spikes","bob","ponytail","afro","mohawk","bald"];
+  const tops=["hoodie","tee","overalls","suit","dress","wizard","astronaut","dino"];
+  const accessories=["none","cap","crown","headphones","flower","eyepatch","mustache"];
   const hex=(v:unknown,f:string)=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v:f;
-  return {face:faces.includes(input?.face)?input.face:"round",hair:hairs.includes(input?.hair)?input.hair:"crop",top:tops.includes(input?.top)?input.top:"shirt",skinColor:hex(input?.skinColor,"#f2bd91"),hairColor:hex(input?.hairColor,"#513323"),topColor:hex(input?.topColor,"#ff684f")};
+  return {
+    face:faces.includes(input?.face)?input.face:"smile",
+    hair:hairs.includes(input?.hair)?input.hair:"curls",
+    top:tops.includes(input?.top)?input.top:"hoodie",
+    accessory:accessories.includes(input?.accessory)?input.accessory:"none",
+    skinColor:hex(input?.skinColor,"#f2bd91"),
+    hairColor:hex(input?.hairColor,"#513323"),
+    topColor:hex(input?.topColor,"#ff684f")
+  };
 }
 function validName(input: unknown) {
   return typeof input === "string" ? input.trim().replace(/\s+/g, " ").slice(0, 18) : "";
