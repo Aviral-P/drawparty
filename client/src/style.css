@@ -274,3 +274,25 @@ body{overflow:hidden}
   .words-card .start-button{font-size:8px;padding:7px 3px;margin-top:5px}
   .words-card .start-button svg{width:11px;height:11px}
 }
+
+
+/* Avatar creator: clearer four-part character customization. */
+.avatar-builder{align-items:flex-start;background:linear-gradient(135deg,#fff0a8,#ffe4bd);gap:13px}
+.avatar-preview{background:radial-gradient(circle at 50% 35%,#fffdf4 0,#ffe6a8 72%);border:3px solid #29223f;border-radius:20px;box-shadow:4px 4px 0 #29223f}
+.avatar-controls{display:flex;flex-direction:column;gap:8px}
+.avatar-controls>label{font-size:11px;letter-spacing:1.2px;color:#66502c}
+.avatar-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.avatar-fields select{min-height:36px;padding:7px 24px 7px 8px;border:2px solid #29223f;border-radius:9px;background-color:#fffef8;font-size:11px;font-weight:800;box-shadow:2px 2px 0 #29223f}
+.avatar-colors{gap:7px}
+.avatar-colors label{padding:4px 7px;background:#fffef8;border:1.5px solid #29223f;border-radius:8px;font-size:10px}
+.avatar-colors input{width:24px;height:22px;border:1.5px solid #29223f;border-radius:6px;overflow:hidden}
+.custom-player-avatar .avatar-sprite,.leaderboard-avatar .avatar-sprite{filter:drop-shadow(0 1px 0 #ffffff55)}
+@media(max-width:560px){
+  .avatar-builder{align-items:flex-start;gap:7px}
+  .avatar-controls{gap:5px}
+  .avatar-controls>label{font-size:8px;letter-spacing:.7px}
+  .avatar-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .avatar-fields select{min-height:29px;padding:4px 14px 4px 5px;font-size:8px;border-width:1.5px;box-shadow:1px 1px 0 #29223f}
+  .avatar-colors label{padding:3px 4px;font-size:8px}
+  .avatar-colors input{width:18px;height:17px}
+}
