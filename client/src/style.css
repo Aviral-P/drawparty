@@ -87,3 +87,11 @@ body{background-color:#fff8df;background-image:radial-gradient(#f5c84b55 1.4px,t
 .leaderboard-avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:48px;flex:0 0 42px;border:2px solid #29223f;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#fff8df,#ffe4a3);box-shadow:1px 1px 0 #29223f}
 .leaderboard-avatar .avatar-sprite{width:100%;height:100%}
 .avatar-fields select{min-height:34px}
+
+/* Give the new full-body character art enough room to read clearly */
+.avatar-preview{flex:0 0 124px;width:124px;height:168px;align-items:center;justify-content:center}
+.avatar-preview .avatar-sprite{width:100%;height:100%;padding:0}
+.player-avatar.custom-player-avatar{width:48px;height:62px;min-width:48px;flex:0 0 48px;border-radius:10px}
+.custom-player-avatar .avatar-sprite{width:100%;height:100%;padding:0}
+.leaderboard-avatar{width:50px;height:68px;flex-basis:50px}
+@media(max-width:560px){.avatar-preview{flex-basis:104px;width:104px;height:145px}.player-avatar.custom-player-avatar{width:43px;height:56px;min-width:43px;flex-basis:43px}}
