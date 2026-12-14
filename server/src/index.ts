@@ -189,7 +189,7 @@ function removePlayer(socket: Socket) {
   emitRoom(room);
 }
 function cleanAvatar(input: any): Avatar {
-  const faces=["round","oval","square","wink","glasses","freckles","smile","serious"], hairs=["crop","long","curly","spiky","bob","bun"], tops=["tank","shirt","suit","gown","frock"];
+  const faces=["round","oval","square","wink","glasses","freckles","smile","serious"], hairs=["crop","long","curly","spiky","bob","bun"], tops=["tank","shirt","suit","gown","frock","armor"];
   const hex=(v:unknown,f:string)=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v)?v:f;
   return {face:faces.includes(input?.face)?input.face:"round",hair:hairs.includes(input?.hair)?input.hair:"crop",top:tops.includes(input?.top)?input.top:"shirt",skinColor:hex(input?.skinColor,"#f2bd91"),hairColor:hex(input?.hairColor,"#513323"),topColor:hex(input?.topColor,"#ff684f")};
 }
