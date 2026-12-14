@@ -168,7 +168,7 @@ export default function App() {
     const d = image.data, w = canvas.width, h = canvas.height;
     const x = Math.max(0, Math.min(w - 1, Math.floor(point.x))), y = Math.max(0, Math.min(h - 1, Math.floor(point.y)));
     const i0 = (y * w + x) * 4;
-    const target = [d[i0] || 255, d[i0 + 1] || 255, d[i0 + 2] || 255];
+    const target = d[i0 + 3] === 0 ? [255, 255, 255] : [d[i0], d[i0 + 1], d[i0 + 2]];
     const hex = fillColor.slice(1), fill = [parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16)];
     if (target.every((v,i) => v === fill[i])) return;
     const seen = new Uint8Array(w*h), stack = [y*w+x];
