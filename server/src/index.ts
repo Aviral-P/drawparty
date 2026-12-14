@@ -306,6 +306,10 @@ io.on("connection", (socket: Socket) => {
     if (!player) return;
     const guess = text.trim().slice(0, 100);
     if (!guess) return;
+    if (room.phase === "playing" && socket.id === room.drawerId) {
+      socket.emit("chat:private", { name: player.name, text: guess });
+      return;
+    }
     if (room.phase === "playing" && socket.id !== room.drawerId && !player.guessed &&
         guess.localeCompare(room.currentWord || "", undefined, { sensitivity: "accent" }) === 0) {
       player.guessed = true;
