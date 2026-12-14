@@ -7,7 +7,8 @@ import {
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost:3001";
 
-type Player = { id: string; name: string; score: number; host: boolean; guessed?: boolean };
+type Avatar = { face: string; hair: string; top: string; skinColor: string; hairColor: string; topColor: string };
+type Player = { id: string; name: string; score: number; host: boolean; guessed?: boolean; avatar?: Avatar };
 type Message = { name: string; text: string; system?: boolean; correct?: boolean; private?: boolean };
 type Point = { x: number; y: number };
 type Stroke = { id: string; from: Point; to: Point; color: string; width: number; kind?: "line" | "fill" };
@@ -32,6 +33,8 @@ function playTone(freq: number, duration = 0.12) {
 export default function App() {
   const [connected, setConnected] = useState(false);
   const [name, setName] = useState("");
+  const [avatar, setAvatar] = useState<Avatar>({ face: "😀", hair: "💇", top: "👕", skinColor: "#f2bd91", hairColor: "#513323", topColor: "#ff684f" });
+  const [turnIntro, setTurnIntro] = useState<{ drawerName: string; word?: string } | null>(null);
   const [joinCode, setJoinCode] = useState("");
   const [roomCode, setRoomCode] = useState("");
   const [players, setPlayers] = useState<Player[]>([]);
@@ -93,6 +96,9 @@ export default function App() {
       if (data.phase === "playing") { setNotice("Round in progress."); if (soundEnabled) { playTone(520); playTone(780); } }
     });
     socket.on("game:word", (word: string) => setSecretWord(word));
+    socket.on("turn:intro", (data: { drawerName: string; word?: string }) => setTurnIntro(data));
+    socket.on("turn:ready", () => setTurnIntro(null));
+    socket.on("game:no-guesses", () => { if (soundEnabled) playSadHorn(); });
     socket.on("game:tick", (seconds: number) => setTimeLeft(seconds));
     socket.on("game:hint", (hint: string) => setGame(g => ({ ...g, hint })));
     socket.on("game:ended", (data) => {
@@ -110,7 +116,7 @@ export default function App() {
     socket.on("draw:clear", () => { setStrokes([]); clearCanvas(); });
     socket.on("guess:result", (result: { correct: boolean; message: string }) => {
       setGuessResult(result.message);
-      if (soundEnabled && result.correct) { playTone(660); window.setTimeout(()=>playTone(880),100); }
+      if (soundEnabled && result.correct) playClap();
     });
     socket.on("error:message", (message: string) => setNotice(message));
     socket.on("room:closed", () => {
@@ -187,9 +193,23 @@ export default function App() {
     clearCanvas();
     list.forEach(renderStroke);
   }
+  function playSadHorn() {
+    try {
+      const Ctx = window.AudioContext || (window as any).webkitAudioContext, c = new Ctx();
+      [392,370,349,262].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="sawtooth";o.frequency.value=f;g.gain.setValueAtTime(0.0001,c.currentTime+i*0.24);g.gain.exponentialRampToValueAtTime(0.12,c.currentTime+i*0.24+0.03);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+i*0.24+0.22);o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*0.24);o.stop(c.currentTime+i*0.24+0.23);});
+      window.setTimeout(()=>c.close(),1400);
+    } catch {}
+  }
+  function playClap() {
+    try {
+      const Ctx=window.AudioContext||(window as any).webkitAudioContext,c=new Ctx();
+      for(let i=0;i<3;i++){const n=Math.floor(c.sampleRate*0.11),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let j=0;j<n;j++)d[j]=(Math.random()*2-1)*(1-j/n);const src=c.createBufferSource(),g=c.createGain();src.buffer=b;g.gain.value=0.22;src.connect(g);g.connect(c.destination);src.start(c.currentTime+i*0.13);}
+      window.setTimeout(()=>c.close(),700);
+    } catch {}
+  }
   function createRoom() {
     if (!name.trim()) return setNotice("Enter a nickname first.");
-    socket.emit("room:create", { name: name.trim() }, (res: any) => {
+    socket.emit("room:create", { name: name.trim(), avatar }, (res: any) => {
       if (res?.error) setNotice(res.error);
       else {
         setRoomCode(res.code); setPlayers(res.players); setHost(true);
@@ -199,7 +219,7 @@ export default function App() {
   }
   function joinRoom() {
     if (!name.trim() || !joinCode.trim()) return setNotice("Enter your nickname and room code.");
-    socket.emit("room:join", { name: name.trim(), code: joinCode.trim().toUpperCase() }, (res: any) => {
+    socket.emit("room:join", { name: name.trim(), code: joinCode.trim().toUpperCase(), avatar }, (res: any) => {
       if (res?.error) setNotice(res.error);
       else { setRoomCode(res.code); setPlayers(res.players); setHost(false); setNotice("You joined the room."); }
     });
@@ -289,6 +309,17 @@ export default function App() {
         <div className="entry-card">
           <label htmlFor="nickname">YOUR NICKNAME</label>
           <input id="nickname" value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Van Gogh-ish" maxLength={18} onKeyDown={e=>e.key==="Enter"&&createRoom()}/>
+          <div className="avatar-builder">
+            <div className="avatar-preview" style={{backgroundColor:avatar.skinColor}}><span style={{color:avatar.hairColor}}>{avatar.hair}</span><b>{avatar.face}</b><i style={{backgroundColor:avatar.topColor}}>{avatar.top}</i></div>
+            <div className="avatar-controls"><label>MAKE YOUR GOOFY AVATAR</label>
+              <div className="avatar-fields">
+                <select aria-label="Face" value={avatar.face} onChange={e=>setAvatar(v=>({...v,face:e.target.value}))}>{["😀","😎","🤡","😈","🥸","🤓","😹","👽","🥴","🤠"].map(x=><option key={x}>{x}</option>)}</select>
+                <select aria-label="Hair" value={avatar.hair} onChange={e=>setAvatar(v=>({...v,hair:e.target.value}))}>{["💇","🦱","🦰","🦳","🧑‍🦲","🎀","🪮","👑"].map(x=><option key={x}>{x}</option>)}</select>
+                <select aria-label="Top style" value={avatar.top} onChange={e=>setAvatar(v=>({...v,top:e.target.value}))}>{[{v:"👕",t:"Shirt"},{v:"🎽",t:"Tank"},{v:"🤵",t:"Suit"},{v:"👗",t:"Gown"},{v:"🧥",t:"Frock"}].map(x=><option value={x.v} key={x.t}>{x.t}</option>)}</select>
+              </div>
+              <div className="avatar-colors"><label>Skin <input type="color" value={avatar.skinColor} onChange={e=>setAvatar(v=>({...v,skinColor:e.target.value}))}/></label><label>Hair <input type="color" value={avatar.hairColor} onChange={e=>setAvatar(v=>({...v,hairColor:e.target.value}))}/></label><label>Top <input type="color" value={avatar.topColor} onChange={e=>setAvatar(v=>({...v,topColor:e.target.value}))}/></label></div>
+            </div>
+          </div>
           <button className="primary-button" onClick={createRoom} disabled={!connected}><DoorOpen size={17}/> Create a private room</button>
           <div className="separator"><span>OR JOIN WITH A CODE</span></div>
           <div className="join-row"><input value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} placeholder="ABCDE" maxLength={5} onKeyDown={e=>e.key==="Enter"&&joinRoom()}/><button className="secondary-button" onClick={joinRoom} disabled={!connected}>Join room</button></div>
@@ -340,13 +371,14 @@ export default function App() {
           <section className="side-card players-card">
             <div className="section-heading"><h2><Users size={16}/> Players</h2><span>{players.length}/10</span></div>
             <div className="player-list">{sortedPlayers.map((p,index)=><div className="player-row" key={p.id}>
-              <div className={`player-avatar avatar-${index%5}`}>{["🐸","🦄","🐙","🦊","🐼","🐵","🐥","🦖","🐧","🐝"][Math.abs([...p.name].reduce((n,ch)=>n+ch.charCodeAt(0),0))%10]}</div>
+              <div className="player-avatar custom-player-avatar" style={{backgroundColor:p.avatar?.skinColor||"#f2bd91"}}><span style={{color:p.avatar?.hairColor||"#513323"}}>{p.avatar?.hair||"💇"}</span><b>{p.avatar?.face||"😀"}</b><i style={{backgroundColor:p.avatar?.topColor||"#ff684f"}}>{p.avatar?.top||"👕"}</i></div>
               <div className="player-name">{p.name}{p.host && <small>HOST</small>}{p.id===game.drawerId && <Pencil size={12} className="artist-icon"/>}</div>
               <b className="player-score">{p.score}</b>
             </div>)}</div>
             {players.length < 2 && <p className="muted-small">Need {2-players.length} more player{2-players.length===1?"":"s"} to start.</p>}
           </section>
 
+          {host && (
           <section className="side-card words-card">
             <div className="section-heading"><h2><Upload size={16}/> Word list</h2><span>{wordCount || "—"} words</span></div>
             {host ? <>
@@ -358,6 +390,8 @@ export default function App() {
               <button className="primary-button start-button" onClick={startGame} disabled={!canStart || game.phase==="playing"}>{game.phase==="gameEnd" ? "Play again" : "Start game"} <Sparkles size={15}/></button>
             </> : <p className="helper-text">The host manages the word list and game settings.</p>}
           </section>
+          )}
+
 
           <section className="side-card chat-card">
             <div className="section-heading"><h2>💬 Doodle gossip</h2><div className="chat-heading-actions"><span>LIVE</span><button className="sound-toggle" type="button" onClick={()=>{soundEnabled=!soundEnabled;setSoundOn(soundEnabled);}} title={soundOn?"Mute sound effects":"Enable sound effects"}>{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button></div></div>
@@ -367,6 +401,7 @@ export default function App() {
           </section>
         </aside>
       </div>
+      {turnIntro && <div className="turn-intro-backdrop"><section className="turn-intro-card"><small>NEXT ARTIST</small><h2>{turnIntro.drawerName} is going to draw!</h2>{turnIntro.word && <><p>Your secret word is</p><strong>{turnIntro.word}</strong></>}</section></div>}
       {showLeaderboard && game.phase === "gameEnd" && <div className="leaderboard-backdrop"><section className="leaderboard-modal"><h2>🏆 THE DOODLE CHAMPIONS!</h2><p>Final scores are in!</p>{sortedPlayers.map((p,i)=><div className="leaderboard-row" key={p.id}><b>{["🥇","🥈","🥉"][i]||("#"+(i+1))}</b><span>{["🐸","🦄","🐙","🦊","🐼","🐵","🐥","🦖","🐧","🐝"][Math.abs([...p.name].reduce((n,ch)=>n+ch.charCodeAt(0),0))%10]}</span><strong>{p.name}</strong><b>{p.score} pts</b></div>)}<button className="primary-button" onClick={()=>setShowLeaderboard(false)}>Back to the party</button></section></div>}<footer className="game-footer">DRAW PARTY <span>·</span> PRIVATE GAME NIGHT</footer>
     </main>
   );
