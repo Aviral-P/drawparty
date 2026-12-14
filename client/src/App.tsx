@@ -14,11 +14,25 @@ function AvatarSprite({ avatar, className = "" }: { avatar?: Avatar; className?:
   const facePath = a.face === "oval" ? "M50 28 C34 28 29 42 31 58 C33 76 41 84 50 84 C59 84 67 76 69 58 C71 42 66 28 50 28Z" : a.face === "square" ? "M31 36 Q31 29 40 29 H60 Q69 29 69 38 L67 65 Q64 82 50 84 Q36 82 33 65Z" : "M50 27 C35 27 29 39 30 55 C30 73 39 84 50 84 C61 84 70 73 70 55 C71 39 65 27 50 27Z";
   const hairBack = a.hair === "long" || a.hair === "bob" ? "M27 48 Q22 14 50 14 Q79 14 73 49 L75 91 L64 91 L65 57 L35 57 L35 91 L25 91Z" : a.hair === "curly" ? "M27 48 Q18 18 37 19 Q41 5 54 16 Q72 8 75 30 Q82 42 70 55 L30 55Z" : a.hair === "spiky" ? "M28 48 L24 29 L39 35 L37 13 L51 30 L61 12 L63 34 L79 25 L71 53 L30 55Z" : a.hair === "bun" ? "M29 48 Q24 19 50 20 Q76 19 71 49 L70 61 L30 61Z M61 17 C60 5 77 5 79 17 C80 29 65 31 61 17" : "M28 49 Q25 20 50 20 Q75 20 72 49 L66 43 Q50 34 34 45Z";
   const fringe = a.hair === "long" ? "M29 42 Q32 13 51 18 Q70 17 72 43 Q59 33 51 34 Q40 34 29 42Z" : a.hair === "curly" ? "M29 43 Q25 23 39 26 Q43 11 53 25 Q67 13 72 38 Q61 32 55 36 Q42 29 29 43Z" : a.hair === "spiky" ? "M28 42 L27 24 L40 33 L43 14 L53 32 L66 17 L69 43Z" : "M29 42 Q32 18 51 19 Q69 18 72 42 Q61 32 51 35 Q39 33 29 42Z";
-  const topPath = a.top === "tank" ? "M20 119 L27 91 Q34 84 43 83 L45 94 L55 94 L57 83 Q68 84 75 91 L80 119Z" : a.top === "suit" ? "M20 119 L26 91 L42 84 L50 94 L58 84 L74 91 L80 119Z" : a.top === "gown" ? "M20 119 L28 90 Q38 83 43 84 L50 95 L57 84 Q68 84 73 90 L84 119Z" : a.top === "frock" ? "M20 119 L28 91 Q38 84 43 84 L50 94 L57 84 Q68 84 74 91 L83 119Z" : "M20 119 L27 91 Q35 84 43 84 L50 94 L57 84 Q67 84 74 91 L80 119Z";
+  const topPath = a.top === "tank"
+    ? "M36 84 L45 84 L50 94 L55 84 L64 84 L68 91 L65 119 H35 L32 91Z"
+    : a.top === "suit"
+    ? "M25 91 L38 83 L44 91 L50 85 L56 91 L62 83 L75 91 L81 121 H19Z"
+    : a.top === "gown"
+    ? "M38 84 L45 84 L50 94 L55 84 L62 84 L67 92 L91 121 H9 L33 92Z"
+    : a.top === "frock"
+    ? "M38 84 L45 84 L50 94 L55 84 L62 84 L69 92 L86 121 H14 L31 92Z"
+    : a.top === "armor"
+    ? "M23 91 L34 82 L44 87 L50 83 L56 87 L66 82 L77 91 L82 121 H18Z"
+    : "M24 91 L33 84 L42 84 L50 94 L58 84 L67 84 L76 91 L83 121 H17Z";
   return <svg className={`avatar-sprite ${className}`} viewBox="0 0 100 122" role="img" aria-label="Custom cartoon avatar">
     <path d={topPath} fill={a.topColor} stroke="#29223f" strokeWidth="2.5" strokeLinejoin="round"/>
-    {a.top === "suit" && <><path d="M42 84 L50 95 L44 119 L31 90Z" fill="#fff8df" stroke="#29223f" strokeWidth="1.5"/><path d="M58 84 L50 95 L56 119 L69 90Z" fill="#fff8df" stroke="#29223f" strokeWidth="1.5"/><path d="M47 96 L53 96 L54 108 L50 113 L46 108Z" fill="#e74c3c"/></>}
-    {a.top === "gown" && <path d="M28 96 Q50 104 73 96 L84 119 H16Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/>}
+    {a.top === "tank" && <><path d="M38 85 L44 85 L49 95 L44 97Z" fill={a.topColor} stroke="#29223f" strokeWidth="1.5"/><path d="M62 85 L56 85 L51 95 L56 97Z" fill={a.topColor} stroke="#29223f" strokeWidth="1.5"/><path d="M35 101 H65" stroke="#29223f" strokeWidth="1.5"/></>}
+    {a.top === "shirt" && <><path d="M24 91 L33 84 L42 84 L50 94 L58 84 L67 84 L76 91 L68 104 L64 95 L64 119 H36 L36 95 L32 104Z" fill={a.topColor} stroke="#29223f" strokeWidth="1.5"/><path d="M45 89 L50 96 L55 89" fill="none" stroke="#29223f" strokeWidth="1.5"/></>}
+    {a.top === "suit" && <><path d="M42 84 L50 96 L43 119 L29 92Z" fill="#fff8df" stroke="#29223f" strokeWidth="1.5"/><path d="M58 84 L50 96 L57 119 L71 92Z" fill="#fff8df" stroke="#29223f" strokeWidth="1.5"/><path d="M47 97 L53 97 L55 109 L50 115 L45 109Z" fill="#c83e4d" stroke="#29223f" strokeWidth="1"/></>}
+    {a.top === "gown" && <><path d="M35 91 Q50 98 65 91 L91 121 H9Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/><path d="M50 98 V119" stroke="#fff8df" strokeWidth="1.5" opacity=".8"/></>}
+    {a.top === "frock" && <><path d="M34 92 Q50 100 66 92 L86 121 H14Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/><path d="M24 109 Q50 115 76 109" fill="none" stroke="#fff8df" strokeWidth="2"/></>}
+    {a.top === "armor" && <><path d="M24 91 L34 83 L43 88 L50 84 L57 88 L66 83 L76 91 L68 104 L64 96 L62 120 H38 L36 96 L32 104Z" fill={a.topColor} stroke="#29223f" strokeWidth="2"/><path d="M34 85 L23 87 L17 97 L29 103 L39 94Z M66 85 L77 87 L83 97 L71 103 L61 94Z" fill="#9aa7b7" stroke="#29223f" strokeWidth="2"/><path d="M50 91 L61 101 L57 117 H43 L39 101Z" fill="#c5d0dc" stroke="#29223f" strokeWidth="2"/><path d="M50 93 V115 M43 101 H57" stroke="#657386" strokeWidth="1.5"/><path d="M39 88 L50 95 L61 88" fill="none" stroke="#e9f0f6" strokeWidth="2"/></>}
     <path d="M43 75 L57 75 L58 91 Q50 98 42 91Z" fill={a.skinColor} stroke="#29223f" strokeWidth="2"/>
     <path d={hairBack} fill={a.hairColor} stroke="#29223f" strokeWidth="2.5" strokeLinejoin="round"/>
     <path d={facePath} fill={a.skinColor} stroke="#29223f" strokeWidth="2.5"/>
@@ -336,7 +350,7 @@ export default function App() {
               <div className="avatar-fields">
                 <select aria-label="Face style" value={avatar.face} onChange={e=>setAvatar(v=>({...v,face:e.target.value}))}>{[{v:"round",t:"Round face"},{v:"oval",t:"Oval face"},{v:"square",t:"Square face"},{v:"wink",t:"Wink"},{v:"glasses",t:"Glasses"},{v:"freckles",t:"Freckles"},{v:"smile",t:"Big smile"},{v:"serious",t:"Serious"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
                 <select aria-label="Hair style" value={avatar.hair} onChange={e=>setAvatar(v=>({...v,hair:e.target.value}))}>{[{v:"crop",t:"Short"},{v:"long",t:"Long"},{v:"curly",t:"Curly"},{v:"spiky",t:"Spiky"},{v:"bob",t:"Bob"},{v:"bun",t:"Bun"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
-                <select aria-label="Outfit" value={avatar.top} onChange={e=>setAvatar(v=>({...v,top:e.target.value}))}>{[{v:"tank",t:"Tank top"},{v:"shirt",t:"Shirt"},{v:"suit",t:"Suit"},{v:"gown",t:"Gown"},{v:"frock",t:"Frock"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
+                <select aria-label="Outfit" value={avatar.top} onChange={e=>setAvatar(v=>({...v,top:e.target.value}))}>{[{v:"tank",t:"Tank top"},{v:"shirt",t:"T-shirt"},{v:"suit",t:"Suit"},{v:"gown",t:"Gown"},{v:"frock",t:"Frock"},{v:"armor",t:"Armor"}].map(x=><option value={x.v} key={x.v}>{x.t}</option>)}</select>
               </div>
               <div className="avatar-colors"><label>Skin <input type="color" value={avatar.skinColor} onChange={e=>setAvatar(v=>({...v,skinColor:e.target.value}))}/></label><label>Hair <input type="color" value={avatar.hairColor} onChange={e=>setAvatar(v=>({...v,hairColor:e.target.value}))}/></label><label>Outfit <input type="color" value={avatar.topColor} onChange={e=>setAvatar(v=>({...v,topColor:e.target.value}))}/></label></div>
             </div>
