@@ -22,7 +22,7 @@ const io = new Server(httpServer, {
 
 type Player = { id: string; name: string; score: number; host: boolean; guessed: boolean };
 type Point = { x: number; y: number };
-type Stroke = { id: string; from: Point; to: Point; color: string; width: number };
+type Stroke = { id: string; from: Point; to: Point; color: string; width: number; kind?: "line" | "fill" };
 type Message = { name: string; text: string; system?: boolean; correct?: boolean };
 type Room = {
   code: string; hostId: string; players: Player[]; words: string[]; queue: string[];
@@ -69,7 +69,7 @@ function roomState(room: Room) {
   };
 }
 function maskWord(word: string) {
-  return [...word].map(ch => /[a-z0-9]/i.test(ch) ? "_" : ch).join(" ");
+  return word.split(" ").map(part => [...part].map(ch => /[a-z0-9]/i.test(ch) ? "_" : ch).join(" ")).join("   ");
 }
 function emitRoom(room: Room) {
   io.to(room.code).emit("room:update", { players: safePlayers(room), hostId: room.hostId });
@@ -275,7 +275,8 @@ io.on("connection", (socket: Socket) => {
       from: { x: Math.max(0, Math.min(1000, raw.from.x)), y: Math.max(0, Math.min(620, raw.from.y)) },
       to: { x: Math.max(0, Math.min(1000, raw.to.x)), y: Math.max(0, Math.min(620, raw.to.y)) },
       color: typeof raw.color === "string" && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : "#242833",
-      width: Math.max(1, Math.min(72, raw.width))
+      width: Math.max(1, Math.min(72, raw.width)),
+      kind: raw.kind === "fill" ? "fill" : "line"
     };
     room.strokes.push(stroke);
     if (room.strokes.length > 2500) room.strokes.shift();
